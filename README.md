@@ -115,12 +115,39 @@ npm run dev
 
 ### 5. Build Frontend & Run Automated Tests
 ```bash
-# Build React production bundle
+# Build React production bundle into client/dist
 npm run build
+
+# Start production Express server (serves API + client/dist)
+npm start
 
 # Run full Vitest + Supertest integration & security suite
 npm test
 ```
+
+---
+
+## Deploying to Render & MongoDB Atlas
+
+HotelPro is configured as a unified **single-origin Render Web Service** where Express serves both `/api/*` REST endpoints and the static React build from `client/dist`, keeping authentication cookies same-origin (`HttpOnly`, `Secure`, `SameSite=Lax`).
+
+### Render Service Configuration
+- **Build Command:** `npm run install:all && npm run build`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/api/health`
+
+### Required Production Environment Variables
+| Variable | Value / Example | Purpose |
+| :--- | :--- | :--- |
+| `PORT` | `10000` (provided automatically by Render) | Express server listen port (binds to `0.0.0.0`) |
+| `NODE_ENV` | `production` | Enables `Secure` cookies, serves `client/dist`, enforces strict env checks |
+| `MONGO_URI` | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/hotelpro?retryWrites=true&w=majority` | MongoDB Atlas connection string |
+| `USE_MEMORY_DB` | `false` | Disables in-memory database fallback in production |
+| `JWT_SECRET` | `<64-char random hex secret>` | Signs and verifies authentication JWTs |
+| `CLIENT_URL` | `https://<your-service>.onrender.com` | Allowed CORS origin |
+| `CLOUDINARY_CLOUD_NAME` | `<your-cloud-name>` | Persistent cloud storage for admin-uploaded room photos |
+| `CLOUDINARY_API_KEY` | `<your-api-key>` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | `<your-api-secret>` | Cloudinary API secret |
 
 ---
 

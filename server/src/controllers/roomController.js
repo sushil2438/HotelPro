@@ -6,7 +6,10 @@ import {
   BLOCKING_BOOKING_STATUSES,
   findOverlappingBookingIds,
 } from '../utils/availability.js';
-import { cleanupUploadedFiles } from '../middleware/upload.js';
+import {
+  cleanupUploadedFiles,
+  persistUploadedImages,
+} from '../middleware/upload.js';
 
 function parseAmenities(raw) {
   if (!raw) return [];
@@ -159,6 +162,7 @@ export async function getRoomById(req, res, next) {
 }
 
 export async function createRoom(req, res, next) {
+  let uploadedCloudinaryIds = [];
   try {
     const {
       roomNumber,
@@ -171,12 +175,9 @@ export async function createRoom(req, res, next) {
       imageUrls,
     } = req.body || {};
 
-    const uploadedImages = (req.files || []).map((file) => `/uploads/rooms/${file.filename}`);
     const providedUrls = parseImageUrls(imageUrls);
-    const images = [...uploadedImages, ...providedUrls];
-
-    if (images.length === 0) {
-      cleanupUploadedFiles(req.files);
+    if ((req.files || []).length === 0 && providedUrls.length === 0) {
+      await cleanupUploadedFiles(req.files);
       return next(new AppError('Please upload at least one room image.', 400));
     }
 
@@ -184,13 +185,17 @@ export async function createRoom(req, res, next) {
     const parsedCapacity = Number(capacity);
 
     if (Number.isNaN(parsedPrice) || parsedPrice < 1) {
-      cleanupUploadedFiles(req.files);
+      await cleanupUploadedFiles(req.files);
       return next(new AppError('Price per night must be a positive number.', 400));
     }
     if (Number.isNaN(parsedCapacity) || parsedCapacity < 1 || parsedCapacity > 12) {
-      cleanupUploadedFiles(req.files);
+      await cleanupUploadedFiles(req.files);
       return next(new AppError('Maximum capacity must be between 1 and 12 guests.', 400));
     }
+
+    const persisted = await persistUploadedImages(req.files);
+    uploadedCloudinaryIds = persisted.uploadedCloudinaryIds;
+    const images = [...persisted.urls, ...providedUrls];
 
     const room = await Room.create({
       roomNumber: String(roomNumber || '').trim(),
@@ -209,16 +214,17 @@ export async function createRoom(req, res, next) {
       room,
     });
   } catch (err) {
-    cleanupUploadedFiles(req.files);
+    await cleanupUploadedFiles(req.files, uploadedCloudinaryIds);
     return next(err);
   }
 }
 
 export async function updateRoom(req, res, next) {
+  let uploadedCloudinaryIds = [];
   try {
     const room = await Room.findById(req.params.id);
     if (!room) {
-      cleanupUploadedFiles(req.files);
+      await cleanupUploadedFiles(req.files);
       return next(new AppError('Room not found.', 404));
     }
 
@@ -239,7 +245,7 @@ export async function updateRoom(req, res, next) {
     if (pricePerNight !== undefined) {
       const parsedPrice = Number(pricePerNight);
       if (Number.isNaN(parsedPrice) || parsedPrice < 1) {
-        cleanupUploadedFiles(req.files);
+        await cleanupUploadedFiles(req.files);
         return next(new AppError('Price per night must be a positive number.', 400));
       }
       room.pricePerNight = parsedPrice;
@@ -247,7 +253,7 @@ export async function updateRoom(req, res, next) {
     if (capacity !== undefined) {
       const parsedCapacity = Number(capacity);
       if (Number.isNaN(parsedCapacity) || parsedCapacity < 1 || parsedCapacity > 12) {
-        cleanupUploadedFiles(req.files);
+        await cleanupUploadedFiles(req.files);
         return next(new AppError('Maximum capacity must be between 1 and 12 guests.', 400));
       }
       room.capacity = parsedCapacity;
@@ -259,15 +265,15 @@ export async function updateRoom(req, res, next) {
       room.status = status;
     }
 
-    const uploadedImages = (req.files || []).map((file) => `/uploads/rooms/${file.filename}`);
-    if (existingImages !== undefined || uploadedImages.length > 0) {
+    if (existingImages !== undefined || (req.files || []).length > 0) {
       const retained = existingImages !== undefined ? parseImageUrls(existingImages) : room.images;
-      const merged = [...retained, ...uploadedImages];
-      if (merged.length === 0) {
-        cleanupUploadedFiles(req.files);
+      if (retained.length === 0 && (req.files || []).length === 0) {
+        await cleanupUploadedFiles(req.files);
         return next(new AppError('A room must have at least one image.', 400));
       }
-      room.images = merged;
+      const persisted = await persistUploadedImages(req.files);
+      uploadedCloudinaryIds = persisted.uploadedCloudinaryIds;
+      room.images = [...retained, ...persisted.urls];
     }
 
     await room.save();
@@ -278,7 +284,7 @@ export async function updateRoom(req, res, next) {
       room,
     });
   } catch (err) {
-    cleanupUploadedFiles(req.files);
+    await cleanupUploadedFiles(req.files, uploadedCloudinaryIds);
     return next(err);
   }
 }

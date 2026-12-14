@@ -9,11 +9,12 @@
   },
   "author": "Sushil Kumar",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
+    "install:all": "npm --prefix server install && npm --prefix client install --include=dev",
     "dev": "concurrently -n SERVER,CLIENT -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "server": "npm --prefix server run dev",
     "client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
     "seed": "npm --prefix server run seed",
     "test": "npm --prefix server test"
   },

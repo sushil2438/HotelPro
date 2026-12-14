@@ -55,6 +55,16 @@ beforeEach(async () => {
 });
 
 describe('HotelPro End-to-End API & Security Suite', () => {
+  it('returns operational health status and 404 for unknown API routes', async () => {
+    const health = await request(app).get('/api/health').expect(200);
+    expect(health.body.success).toBe(true);
+    expect(health.body.status).toBe('ok');
+    expect(health.body.database).toBe('connected');
+
+    const unknownApi = await request(app).get('/api/does-not-exist').expect(404);
+    expect(unknownApi.body.success).toBe(false);
+  });
+
   it('enforces public registration restrictions, password hashing, and duplicate email checks', async () => {
     // Reject attempt to register as ADMIN publicly
     const adminAttempt = await request(app).post('/api/auth/register').send({

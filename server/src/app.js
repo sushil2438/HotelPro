@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
 import roomRoutes from './routes/roomRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
@@ -21,16 +22,32 @@ const CLIENT_DIST_DIR = path.resolve(__dirname, '../../client/dist');
 export function createApp() {
   const app = express();
 
+  // Trust Render / reverse-proxy TLS termination headers for HTTPS cookies
+  app.set('trust proxy', 1);
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+          scriptSrc: ["'self'"],
+          connectSrc: ["'self'"],
+        },
+      },
     })
   );
 
-  const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+  const allowedOrigins = [
+    ...(process.env.CLIENT_URL || 'http://localhost:5173')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
+    ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL.trim()] : []),
+  ];
 
   app.use(
     cors({
@@ -51,7 +68,14 @@ export function createApp() {
   app.use('/uploads', express.static(UPLOADS_ROOT));
 
   app.get('/api/health', (_req, res) => {
-    res.status(200).json({ success: true, status: 'ok', service: 'HotelPro API' });
+    const dbReady = mongoose.connection.readyState === 1;
+    res.status(dbReady ? 200 : 503).json({
+      success: dbReady,
+      status: dbReady ? 'ok' : 'degraded',
+      service: 'HotelPro API',
+      database: dbReady ? 'connected' : 'disconnected',
+      timestamp: new Date().toISOString(),
+    });
   });
 
   app.use('/api/auth', authRoutes);

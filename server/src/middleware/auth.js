@@ -5,7 +5,13 @@ import { AppError } from '../utils/AppError.js';
 export const AUTH_COOKIE_NAME = 'hotelpro_token';
 
 function getJwtSecret() {
-  return process.env.JWT_SECRET || 'hotelpro-dev-secret-change-in-production-9f8a7b6c5d4e';
+  if (process.env.JWT_SECRET) {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET environment variable must be configured in production.');
+  }
+  return 'hotelpro-dev-secret-change-in-production-9f8a7b6c5d4e';
 }
 
 export function signToken(user) {

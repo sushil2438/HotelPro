@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { seedInitialData } from './utils/seedData.js';
 
 const PORT = Number(process.env.PORT) || 5000;
+const HOST = '0.0.0.0';
 
 async function startServer() {
   try {
@@ -12,8 +13,8 @@ async function startServer() {
     await seedInitialData();
 
     const app = createApp();
-    app.listen(PORT, () => {
-      console.log(`[HotelPro API] Server listening on http://localhost:${PORT}`);
+    app.listen(PORT, HOST, () => {
+      console.log(`[HotelPro API] Server listening on http://${HOST}:${PORT}`);
     });
   } catch (err) {
     console.error('[HotelPro API] Failed to start server:', err);
