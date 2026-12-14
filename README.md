@@ -1,8 +1,15 @@
 # HotelPro — Full-Stack Hotel Management System (MERN Stack)
 
-**FutureSkills (NASSCOM) Individual Full-Stack Project**
+> Full-stack Hotel Management & Reservation System built on the MERN stack (MongoDB, Express.js, React, Node.js) featuring role-based access control, real-time date-based room availability checks, simulated payment checkout, booking cancellation policies, and a 4-tab Admin Operations Dashboard.
 
-HotelPro is a full-stack Hotel Reservation and Operations Management System built with **MongoDB, Express.js, React.js, and Node.js (MERN)**. It supports two distinct roles (**Customer** and **Admin**), live date-based room availability checks that prevent overlapping bookings, server-authoritative pricing, a simulated payment module (Cash & Simulated Online Checkout), customer booking history with cancellation rules, and a 4-tab Admin Operations Console.
+**Author:** Sushil Kumar • **Program:** FutureSkills (NASSCOM) Individual Full-Stack Project  
+**Repository:** https://github.com/sushil2438/HotelPro
+
+---
+
+## Project Overview
+
+HotelPro is a full-stack Hotel Reservation and Operations Management System built with **MongoDB, Express.js, React.js, and Node.js (MERN)**. It streamlines both guest booking journeys and hotel administration workflows with two isolated roles (**Customer** and **Admin**), live date-based room availability checks that prevent overlapping bookings, server-authoritative pricing, a simulated payment module (Cash & Simulated Online Checkout), customer booking history with cancellation rules, and a 4-tab Admin Operations Console.
 
 ---
 

@@ -1,6 +1,7 @@
 {
   "name": "hotelpro-client",
   "version": "1.0.0",
+  "description": "React + Vite hospitality frontend for HotelPro — MERN Hotel Management & Reservation System",
   "private": true,
   "type": "module",
   "scripts": {

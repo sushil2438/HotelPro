@@ -1,6 +1,7 @@
 {
   "name": "hotelpro-server",
   "version": "1.0.0",
+  "description": "Backend REST API and MongoDB models for HotelPro — MERN Hotel Management & Reservation System",
   "private": true,
   "type": "module",
   "main": "src/server.js",

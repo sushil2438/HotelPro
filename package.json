@@ -2,7 +2,12 @@
   "name": "hotelpro",
   "version": "1.0.0",
   "private": true,
-  "description": "HotelPro - Full-Stack MERN Hotel Management System (FutureSkills / NASSCOM)",
+  "description": "Full-stack MERN Hotel Management & Reservation System with date-based availability, RBAC, simulated payments, and Admin Dashboard.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sushil2438/HotelPro.git"
+  },
+  "author": "Sushil Kumar",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",
     "dev": "concurrently -n SERVER,CLIENT -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
