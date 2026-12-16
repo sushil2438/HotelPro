@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatCurrency } from '../utils/dateUtils.js';
+import { resolveAssetUrl } from '../utils/api.js';
 
 /**
  * Accessible horizontal scroll-snap carousel following Modern Web Guidance.
@@ -141,7 +142,7 @@ export default function RoomCarousel({ rooms = [] }) {
             aria-label={`${idx + 1} of ${slides.length}`}
           >
             <img
-              src={room.images?.[0] || '/uploads/rooms/deluxe-king.jpg'}
+              src={resolveAssetUrl(room.images?.[0] || '/uploads/rooms/deluxe-king.jpg')}
               alt={`${room.roomType} — Room ${room.roomNumber}`}
               loading={idx === 0 ? 'eager' : 'lazy'}
             />

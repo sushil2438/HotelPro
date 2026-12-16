@@ -9,7 +9,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { apiRequest } from '../utils/api.js';
+import { apiRequest, resolveAssetUrl } from '../utils/api.js';
 import { formatCurrency, formatDisplayDate } from '../utils/dateUtils.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -603,7 +603,7 @@ export default function AdminDashboardPage() {
                       <th scope="row">#{room.roomNumber}</th>
                       <td data-label="Image">
                         <img
-                          src={room.images?.[0] || '/uploads/rooms/standard-queen.jpg'}
+                          src={resolveAssetUrl(room.images?.[0] || '/uploads/rooms/standard-queen.jpg')}
                           alt={room.roomType}
                           style={{
                             width: 74,
@@ -1078,7 +1078,7 @@ export default function AdminDashboardPage() {
         {roomDetail && (
           <div>
             <img
-              src={roomDetail.images?.[0] || '/uploads/rooms/standard-queen.jpg'}
+              src={resolveAssetUrl(roomDetail.images?.[0] || '/uploads/rooms/standard-queen.jpg')}
               alt={roomDetail.roomType}
               className="hp-room-img rounded-3 mb-3"
             />

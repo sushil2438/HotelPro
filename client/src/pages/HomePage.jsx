@@ -11,7 +11,7 @@ import {
   Waves,
   Wifi,
 } from 'lucide-react';
-import { apiRequest } from '../utils/api.js';
+import { apiRequest, resolveAssetUrl } from '../utils/api.js';
 import { addDaysISO, formatCurrency, todayISO } from '../utils/dateUtils.js';
 import RoomCarousel from '../components/RoomCarousel.jsx';
 
@@ -72,7 +72,7 @@ export default function HomePage() {
           roomType: room.roomType,
           minPrice: room.pricePerNight,
           maxCapacity: room.capacity,
-          image: room.images?.[0] || '/uploads/rooms/standard-queen.jpg',
+          image: resolveAssetUrl(room.images?.[0] || '/uploads/rooms/standard-queen.jpg'),
           description: room.description,
           count: 1,
         });

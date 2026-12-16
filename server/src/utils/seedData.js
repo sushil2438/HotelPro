@@ -79,31 +79,34 @@ export async function seedInitialData({ quiet = false } = {}) {
   const adminName = process.env.ADMIN_NAME || 'HotelPro Administrator';
   const adminPhone = process.env.ADMIN_PHONE || '+919876543210';
 
-  let admin = await User.findOne({ email: adminEmail });
-  if (!admin) {
-    admin = await User.create({
-      name: adminName,
-      email: adminEmail,
-      password: adminPassword,
-      phone: adminPhone,
-      role: 'ADMIN',
-      accountStatus: 'ACTIVE',
-    });
-    if (!quiet) {
-      console.log(`[HotelPro Seed] Admin account created: ${adminEmail}`);
+  const existingAdminCount = await User.countDocuments({ role: 'ADMIN' });
+  if (existingAdminCount === 0) {
+    const existingByEmail = await User.findOne({ email: adminEmail });
+    if (!existingByEmail) {
+      await User.create({
+        name: adminName,
+        email: adminEmail,
+        password: adminPassword,
+        phone: adminPhone,
+        role: 'ADMIN',
+        accountStatus: 'ACTIVE',
+      });
+      if (!quiet) {
+        console.log(`[HotelPro Seed] Admin account created: ${adminEmail}`);
+      }
     }
   }
 
   let roomsCreated = 0;
-  for (const roomData of DEFAULT_ROOMS) {
-    const existing = await Room.findOne({ roomNumber: roomData.roomNumber });
-    if (!existing) {
+  const existingRoomCount = await Room.estimatedDocumentCount();
+  if (existingRoomCount === 0) {
+    for (const roomData of DEFAULT_ROOMS) {
       await Room.create(roomData);
       roomsCreated += 1;
     }
-  }
-  if (!quiet && roomsCreated > 0) {
-    console.log(`[HotelPro Seed] Seeded ${roomsCreated} hotel rooms.`);
+    if (!quiet && roomsCreated > 0) {
+      console.log(`[HotelPro Seed] Seeded ${roomsCreated} hotel rooms.`);
+    }
   }
 
   return { adminEmail, roomsCreated };

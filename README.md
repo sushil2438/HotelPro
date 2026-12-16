@@ -127,6 +127,39 @@ npm test
 
 ---
 
+## Deploying to Vercel (Frontend + Backend) & MongoDB Atlas
+
+HotelPro supports **two separate Vercel projects** from this single repository (`client/` and `server/`):
+
+### 1. Backend Vercel Project (`Root Directory: server`)
+- **Framework Preset:** Other
+- **Root Directory:** `server`
+- **Build Command:** *(leave empty / default)*
+- **Output Directory:** *(leave empty)*
+- **Serverless Entry Point:** [server/api/index.js](server/api/index.js) (routed via [server/vercel.json](server/vercel.json))
+- **Required Environment Variables:**
+  - `NODE_ENV=production`
+  - `MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/hotelpro?retryWrites=true&w=majority`
+  - `USE_MEMORY_DB=false`
+  - `JWT_SECRET=<strong 64+ char random string>`
+  - `CLIENT_URL=https://<your-frontend>.vercel.app`
+  - `CLOUDINARY_CLOUD_NAME=<your-cloud-name>`
+  - `CLOUDINARY_API_KEY=<your-api-key>`
+  - `CLOUDINARY_API_SECRET=<your-api-secret>`
+
+### 2. Frontend Vercel Project (`Root Directory: client`)
+- **Framework Preset:** Vite
+- **Root Directory:** `client`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **SPA Routing:** [client/vercel.json](client/vercel.json) rewrites all routes to `/index.html`
+- **Required Environment Variables:**
+  - `VITE_API_URL=https://<your-backend>.vercel.app` *(no trailing slash)*
+
+> **Security Note:** Never add `JWT_SECRET` or `MONGO_URI` to the `client/` Vercel project; only `VITE_API_URL` is exposed to the browser bundle. After deploying the frontend, ensure `CLIENT_URL` on the backend Vercel project matches the exact frontend URL (`https://<your-frontend>.vercel.app`) and redeploy the backend.
+
+---
+
 ## Deploying to Render & MongoDB Atlas
 
 HotelPro is configured as a unified **single-origin Render Web Service** where Express serves both `/api/*` REST endpoints and the static React build from `client/dist`, keeping authentication cookies same-origin (`HttpOnly`, `Secure`, `SameSite=Lax`).

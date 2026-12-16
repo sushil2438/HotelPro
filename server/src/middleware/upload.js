@@ -11,8 +11,6 @@ const __dirname = path.dirname(__filename);
 export const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
 export const ROOM_UPLOADS_DIR = path.join(UPLOADS_ROOT, 'rooms');
 
-fs.mkdirSync(ROOM_UPLOADS_DIR, { recursive: true });
-
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const EXT_MAP = {
   'image/jpeg': '.jpg',
@@ -85,14 +83,29 @@ const memoryMulter = multer({
 /**
  * Dynamically selects memory storage (for Cloudinary) or local disk storage
  * so runtime env changes work seamlessly without server restarts.
+ * On Vercel serverless functions, Cloudinary is required for new admin uploads because /var/task is read-only.
  */
 export const uploadRoomImages = {
   array(fieldName, maxCount) {
     return (req, res, next) => {
-      const handler = isCloudinaryConfigured()
-        ? memoryMulter.array(fieldName, maxCount)
-        : diskMulter.array(fieldName, maxCount);
-      return handler(req, res, next);
+      if (isCloudinaryConfigured()) {
+        return memoryMulter.array(fieldName, maxCount)(req, res, next);
+      }
+      if (process.env.VERCEL === '1') {
+        return memoryMulter.array(fieldName, maxCount)(req, res, (err) => {
+          if (err) return next(err);
+          if ((req.files || []).length > 0) {
+            return next(
+              new AppError(
+                'Persistent image storage requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET on Vercel.',
+                503
+              )
+            );
+          }
+          return next();
+        });
+      }
+      return diskMulter.array(fieldName, maxCount)(req, res, next);
     };
   },
 };

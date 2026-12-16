@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { apiRequest } from '../utils/api.js';
+import { apiRequest, resolveAssetUrl } from '../utils/api.js';
 import {
   addDaysISO,
   formatCurrency,
@@ -277,7 +277,7 @@ export default function UserHomePage() {
             <div key={room._id} className="col-md-4">
               <article className="hp-card h-100 d-flex flex-column">
                 <img
-                  src={room.images?.[0] || '/uploads/rooms/standard-queen.jpg'}
+                  src={resolveAssetUrl(room.images?.[0] || '/uploads/rooms/standard-queen.jpg')}
                   alt={`${room.roomType} Room ${room.roomNumber}`}
                   className="hp-room-img"
                   loading="lazy"

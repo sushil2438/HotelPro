@@ -14,6 +14,7 @@ import userRoutes from './routes/userRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import { UPLOADS_ROOT } from './middleware/upload.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { AppError } from './utils/AppError.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,23 +42,33 @@ export function createApp() {
     })
   );
 
-  const allowedOrigins = [
+  const normalizeOrigin = (url) => url.trim().replace(/\/+$/, '');
+  const getAllowedOrigins = () => [
     ...(process.env.CLIENT_URL || 'http://localhost:5173')
       .split(',')
-      .map((o) => o.trim())
+      .map(normalizeOrigin)
       .filter(Boolean),
-    ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL.trim()] : []),
+    ...(process.env.RENDER_EXTERNAL_URL
+      ? [normalizeOrigin(process.env.RENDER_EXTERNAL_URL)]
+      : []),
+    ...(process.env.VERCEL_URL
+      ? [`https://${normalizeOrigin(process.env.VERCEL_URL)}`]
+      : []),
+    ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? [`https://${normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL)}`]
+      : []),
   ];
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || getAllowedOrigins().includes(normalizeOrigin(origin))) {
           return callback(null, true);
         }
-        return callback(new Error('Origin not allowed by CORS'));
+        return callback(new AppError('Origin not allowed by CORS', 403));
       },
       credentials: true,
+      allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );
 
@@ -89,6 +100,15 @@ export function createApp() {
     app.use(express.static(CLIENT_DIST_DIR));
     app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
       res.sendFile(path.join(CLIENT_DIST_DIR, 'index.html'));
+    });
+  } else {
+    app.get('/', (_req, res) => {
+      res.status(200).json({
+        success: true,
+        service: 'HotelPro API',
+        status: 'ok',
+        health: '/api/health',
+      });
     });
   }
 

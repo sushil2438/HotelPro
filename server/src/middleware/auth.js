@@ -25,25 +25,30 @@ export function signToken(user) {
   );
 }
 
-export function setAuthCookie(res, token) {
-  const isProd = process.env.NODE_ENV === 'production';
-  res.cookie(AUTH_COOKIE_NAME, token, {
+function getCookieOptions() {
+  const isProd =
+    process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+  const clientUrl = process.env.CLIENT_URL || '';
+  const isCrossOriginHttps =
+    isProd && (process.env.VERCEL === '1' || clientUrl.startsWith('https://'));
+
+  return {
     httpOnly: true,
     secure: isProd,
-    sameSite: 'lax',
+    sameSite: isCrossOriginHttps ? 'none' : 'lax',
     path: '/',
+  };
+}
+
+export function setAuthCookie(res, token) {
+  res.cookie(AUTH_COOKIE_NAME, token, {
+    ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
 
 export function clearAuthCookie(res) {
-  const isProd = process.env.NODE_ENV === 'production';
-  res.clearCookie(AUTH_COOKIE_NAME, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'lax',
-    path: '/',
-  });
+  res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
 }
 
 export async function authenticate(req, res, next) {

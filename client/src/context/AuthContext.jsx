@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiRequest } from '../utils/api.js';
+import { apiRequest, clearAuthToken, setAuthToken } from '../utils/api.js';
 
 const AuthContext = createContext(null);
 
@@ -13,6 +13,7 @@ export function AuthProvider({ children }) {
       setUser(data.user);
       return data.user;
     } catch {
+      clearAuthToken();
       setUser(null);
       return null;
     } finally {
@@ -29,6 +30,7 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: payload,
     });
+    if (data.token) setAuthToken(data.token);
     setUser(data.user);
     return data;
   };
@@ -38,6 +40,7 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: payload,
     });
+    if (data.token) setAuthToken(data.token);
     setUser(data.user);
     return data;
   };
@@ -55,6 +58,7 @@ export function AuthProvider({ children }) {
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' });
     } finally {
+      clearAuthToken();
       setUser(null);
     }
   };

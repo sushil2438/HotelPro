@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarSearch, CheckCircle2, Info, Users } from 'lucide-react';
-import { apiRequest } from '../utils/api.js';
+import { apiRequest, resolveAssetUrl } from '../utils/api.js';
 import {
   addDaysISO,
   calcNights,
@@ -360,7 +360,7 @@ export default function RoomsPage() {
             <div key={room._id} className="col-md-6 col-lg-4">
               <article className="hp-card h-100 d-flex flex-column">
                 <img
-                  src={room.images?.[0] || '/uploads/rooms/standard-queen.jpg'}
+                  src={resolveAssetUrl(room.images?.[0] || '/uploads/rooms/standard-queen.jpg')}
                   alt={`${room.roomType} — Room ${room.roomNumber}`}
                   className="hp-room-img"
                   loading="lazy"
@@ -452,7 +452,7 @@ export default function RoomsPage() {
           <div>
             <div className="d-flex gap-3 align-items-center mb-3 p-3 rounded-3 bg-light border">
               <img
-                src={selectedRoom.images?.[0] || '/uploads/rooms/standard-queen.jpg'}
+                src={resolveAssetUrl(selectedRoom.images?.[0] || '/uploads/rooms/standard-queen.jpg')}
                 alt={selectedRoom.roomType}
                 style={{ width: 92, height: 68, objectFit: 'cover', borderRadius: 8 }}
               />

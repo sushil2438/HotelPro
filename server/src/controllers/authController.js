@@ -78,6 +78,7 @@ export async function register(req, res, next) {
     return res.status(201).json({
       success: true,
       message: 'Registration successful. Welcome to HotelPro!',
+      token,
       user: user.toSafeJSON(),
     });
   } catch (err) {
@@ -120,6 +121,7 @@ export async function login(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Login successful.',
+      token,
       user: user.toSafeJSON(),
     });
   } catch (err) {

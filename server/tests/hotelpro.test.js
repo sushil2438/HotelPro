@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createApp } from '../src/app.js';
+import vercelHandler from '../api/index.js';
 import User from '../src/models/User.js';
 import Room from '../src/models/Room.js';
 import Booking from '../src/models/Booking.js';
@@ -353,5 +354,45 @@ describe('HotelPro End-to-End API & Security Suite', () => {
 
     const allowedDelete = await adminAgent.delete(`/api/rooms/${createdRoomId}`);
     expect(allowedDelete.status).toBe(200);
+  });
+
+  it('serves API routes via the Vercel serverless handler (server/api/index.js) with cross-origin CORS & cookie flags', async () => {
+    const prevClientUrl = process.env.CLIENT_URL;
+    const prevVercel = process.env.VERCEL;
+    process.env.CLIENT_URL = 'https://hotelpro-client.vercel.app';
+    process.env.VERCEL = '1';
+
+    try {
+      const healthRes = await request(vercelHandler)
+        .get('/api/health')
+        .set('Origin', 'https://hotelpro-client.vercel.app')
+        .expect(200);
+      expect(healthRes.body.database).toBe('connected');
+      expect(healthRes.headers['access-control-allow-origin']).toBe(
+        'https://hotelpro-client.vercel.app'
+      );
+      expect(healthRes.headers['access-control-allow-credentials']).toBe('true');
+
+      const rootRes = await request(vercelHandler).get('/').expect(200);
+      expect(rootRes.body.service).toBe('HotelPro API');
+
+      const loginRes = await request(vercelHandler)
+        .post('/api/auth/login')
+        .set('Origin', 'https://hotelpro-client.vercel.app')
+        .send({
+          email: process.env.ADMIN_EMAIL || 'admin@hotelpro.com',
+          password: process.env.ADMIN_PASSWORD || 'Admin@HotelPro2026!',
+          portal: 'ADMIN',
+        })
+        .expect(200);
+      expect(loginRes.body.token).toBeTruthy();
+      expect(loginRes.headers['set-cookie'][0]).toContain('SameSite=None');
+      expect(loginRes.headers['set-cookie'][0]).toContain('Secure');
+      expect(loginRes.headers['set-cookie'][0]).toContain('HttpOnly');
+    } finally {
+      process.env.CLIENT_URL = prevClientUrl;
+      if (prevVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = prevVercel;
+    }
   });
 });
